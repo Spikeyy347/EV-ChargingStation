@@ -10,8 +10,22 @@ public class ElectricChargingStationNetwork {
     public static void main(String[] args) {
         System.out.println("Welcome to the Electric Charging Station Network");
 
-        // Showcase business functionality here once a scenario passes, e.g.:
-        // LocationManager.getInstance().createLocation("Vienna Central").setAddress("...");
-        // System.out.println(LocationManager.getInstance());
+        ChargingStationManager chargingStationManager = ChargingStationManager.getInstance();
+
+        // US01 - create Charging Station
+        System.out.println();
+        System.out.println("=== US01: Owner creates Charging Stations ===");
+        chargingStationManager.createChargingStation("Vienna Central", "Mariahilfer Straße 1, 1060 Vienna");
+        chargingStationManager.createChargingStation("Graz Hauptplatz", "Hauptplatz 1, 8010 Graz");
+        chargingStationManager.createChargingStation("Linz Donau", "Untere Donaulände 7, 4020 Linz");
+        System.out.println(chargingStationManager);
+
+        System.out.println();
+        System.out.println("Owner tries to create a Charging Station with an existing name:");
+        try {
+            chargingStationManager.createChargingStation("Vienna Central", "Praterstern 1, 1020 Vienna");
+        } catch (IllegalArgumentException error) {
+            System.out.println("  -> rejected: " + error.getMessage());
+        }
     }
 }
