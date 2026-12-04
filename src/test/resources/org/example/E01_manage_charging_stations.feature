@@ -1,0 +1,40 @@
+Feature: E01 - Manage Charging Stations
+  As Owner, I want to manage Charging Stations,
+  so that I can build up and maintain my Charging Network.
+
+  Rule: US01 - create Charging Station
+    As Owner, I want to create a Charging Station,
+    so that it becomes part of the Charging Network and can be used by Customers.
+
+    Scenario: Owner creates a Charging Station
+      Given the Charging Network has no Charging Stations
+      When the Owner creates the Charging Station "Vienna Central" with address "Mariahilfer Straße 1, 1060 Vienna"
+      Then the Charging Network contains 1 Charging Station
+      And the Charging Network contains the Charging Station "Vienna Central" with address "Mariahilfer Straße 1, 1060 Vienna"
+
+    Scenario: Owner creates several Charging Stations
+      Given the Charging Network has no Charging Stations
+      When the Owner creates the following Charging Stations:
+        | name            | address                           |
+        | Vienna Central  | Mariahilfer Straße 1, 1060 Vienna |
+        | Graz Hauptplatz | Hauptplatz 1, 8010 Graz           |
+        | Linz Donau      | Untere Donaulände 7, 4020 Linz    |
+      Then the Charging Network contains 3 Charging Stations
+      And the Charging Network contains the Charging Station "Graz Hauptplatz" with address "Hauptplatz 1, 8010 Graz"
+
+    Scenario: Charging Station names are unique within the Charging Network
+      Given the Owner has created the Charging Station "Vienna Central" with address "Mariahilfer Straße 1, 1060 Vienna"
+      When the Owner creates the Charging Station "Vienna Central" with address "Praterstern 1, 1020 Vienna"
+      Then the Charging Station is not created because "A Charging Station with the name 'Vienna Central' already exists"
+      And the Charging Network contains 1 Charging Station
+
+    Scenario Outline: A Charging Station needs a name and an address
+      Given the Charging Network has no Charging Stations
+      When the Owner creates the Charging Station "<name>" with address "<address>"
+      Then the Charging Station is not created because "<reason>"
+      And the Charging Network contains 0 Charging Stations
+
+      Examples:
+        | name           | address                           | reason                                       |
+        |                | Mariahilfer Straße 1, 1060 Vienna | The name of a Charging Station is missing    |
+        | Vienna Central |                                   | The address of a Charging Station is missing |
