@@ -27,5 +27,12 @@ public class ElectricChargingStationNetwork {
         } catch (IllegalArgumentException error) {
             System.out.println("  -> rejected: " + error.getMessage());
         }
+
+        // US02 - read Charging Stations
+        System.out.println();
+        System.out.println("=== US02: Owner reads all Charging Stations ===");
+        for (ChargingStation chargingStation : chargingStationManager.readChargingStations()) {
+            System.out.println("  - " + chargingStation.getName() + ", " + chargingStation.getAddress());
+        }
     }
 }
