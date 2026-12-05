@@ -27,18 +27,25 @@ public final class ChargingStationManager {
      */
     public ChargingStation createChargingStation(String name, String address) {
         ChargingStation chargingStation = new ChargingStation(name, address);
-        if (getChargingStation(name).isPresent()) {
+        if (readChargingStation(name).isPresent()) {
             throw new IllegalArgumentException("A Charging Station with the name '" + name + "' already exists");
         }
         chargingStations.add(chargingStation);
         return chargingStation;
     }
 
-    public List<ChargingStation> getChargingStations() {
+    /**
+     * US02: reads all Charging Stations of the Charging Network, in the order they were created.
+     * The returned list is read-only, so the Charging Network cannot be changed through it.
+     */
+    public List<ChargingStation> readChargingStations() {
         return List.copyOf(chargingStations);
     }
 
-    public Optional<ChargingStation> getChargingStation(String name) {
+    /**
+     * Reads the Charging Station with the given name (ignoring upper/lower case).
+     */
+    public Optional<ChargingStation> readChargingStation(String name) {
         return chargingStations.stream()
                 .filter(chargingStation -> chargingStation.getName().equalsIgnoreCase(name))
                 .findFirst();

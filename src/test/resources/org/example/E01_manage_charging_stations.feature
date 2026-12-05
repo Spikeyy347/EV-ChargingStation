@@ -38,3 +38,33 @@ Feature: E01 - Manage Charging Stations
         | name           | address                           | reason                                       |
         |                | Mariahilfer Straße 1, 1060 Vienna | The name of a Charging Station is missing    |
         | Vienna Central |                                   | The address of a Charging Station is missing |
+
+  Rule: US02 - read Charging Stations
+    As Owner, I want to read all Charging Stations,
+    so that I have an overview of all Charging Stations of my Charging Network.
+
+    Scenario: Owner reads all Charging Stations
+      Given the Owner has created the following Charging Stations:
+        | name            | address                           |
+        | Vienna Central  | Mariahilfer Straße 1, 1060 Vienna |
+        | Graz Hauptplatz | Hauptplatz 1, 8010 Graz           |
+        | Linz Donau      | Untere Donaulände 7, 4020 Linz    |
+      When the Owner reads all Charging Stations
+      Then the Owner sees the following Charging Stations:
+        | name            | address                           |
+        | Vienna Central  | Mariahilfer Straße 1, 1060 Vienna |
+        | Graz Hauptplatz | Hauptplatz 1, 8010 Graz           |
+        | Linz Donau      | Untere Donaulände 7, 4020 Linz    |
+
+    Scenario: Owner reads the Charging Stations of an empty Charging Network
+      Given the Charging Network has no Charging Stations
+      When the Owner reads all Charging Stations
+      Then the Owner sees no Charging Stations
+
+    Scenario: A newly created Charging Station appears in the overview
+      Given the Owner has created the Charging Station "Vienna Central" with address "Mariahilfer Straße 1, 1060 Vienna"
+      And the Owner has created the Charging Station "Graz Hauptplatz" with address "Hauptplatz 1, 8010 Graz"
+      When the Owner creates the Charging Station "Linz Donau" with address "Untere Donaulände 7, 4020 Linz"
+      And the Owner reads all Charging Stations
+      Then the Owner sees 3 Charging Stations
+      And the Owner sees the Charging Station "Linz Donau" with address "Untere Donaulände 7, 4020 Linz"
