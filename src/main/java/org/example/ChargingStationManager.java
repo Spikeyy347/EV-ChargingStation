@@ -52,6 +52,35 @@ public final class ChargingStationManager {
     }
 
     /**
+     * US05: creates a Charge Point with the given Charging Mode at a Charging Station.
+     *
+     * @throws IllegalArgumentException if the Charging Station does not exist, the Charge Point ID
+     *                                  already exists in the Charging Network, or the Charging Station
+     *                                  already has the maximum number of Charge Points
+     */
+    public ChargePoint createChargePoint(String chargingStationName, String chargePointId, ChargingMode chargingMode) {
+        ChargingStation chargingStation = readChargingStation(chargingStationName)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "The Charging Station '" + chargingStationName + "' does not exist"));
+        if (readChargePoint(chargePointId).isPresent()) {
+            throw new IllegalArgumentException("A Charge Point with the ID '" + chargePointId + "' already exists");
+        }
+        ChargePoint chargePoint = new ChargePoint(chargePointId, chargingMode);
+        chargingStation.addChargePoint(chargePoint);
+        return chargePoint;
+    }
+
+    /**
+     * Reads the Charge Point with the given ID from any Charging Station of the Charging Network.
+     */
+    public Optional<ChargePoint> readChargePoint(String chargePointId) {
+        return chargingStations.stream()
+                .flatMap(chargingStation -> chargingStation.getChargePoints().stream())
+                .filter(chargePoint -> chargePoint.getChargePointId().equalsIgnoreCase(chargePointId))
+                .findFirst();
+    }
+
+    /**
      * Removes all Charging Stations, so that the Charging Network starts empty again.
      */
     public ChargingStationManager reset() {
