@@ -1,0 +1,55 @@
+package org.example;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+public final class CustomerAccountManager {
+
+    private static final CustomerAccountManager INSTANCE = new CustomerAccountManager();
+
+    private final List<CustomerAccount> customerAccounts = new ArrayList<>();
+
+    private CustomerAccountManager() {}
+
+    public static CustomerAccountManager getInstance() {
+        return INSTANCE;
+    }
+
+    public CustomerAccount registerCustomerAccount(String name, String email, String password) {
+        CustomerAccount customerAccount = new CustomerAccount(name, email, password);
+        if (readCustomerAccount(email).isPresent()) {
+            throw new IllegalArgumentException("A Customer Account with the email address '" + email + "' already exists");
+        }
+        customerAccounts.add(customerAccount);
+        return customerAccount;
+    }
+
+    public List<CustomerAccount> readCustomerAccounts() {
+        return List.copyOf(customerAccounts);
+    }
+
+    public Optional<CustomerAccount> readCustomerAccount(String email) {
+        return customerAccounts.stream()
+                .filter(customerAccount -> customerAccount.getEmail().equalsIgnoreCase(email))
+                .findFirst();
+    }
+
+    public boolean isCustomer(String email) {
+        return readCustomerAccount(email).isPresent();
+    }
+
+    public CustomerAccountManager reset() {
+        customerAccounts.clear();
+        return this;
+    }
+
+    @Override
+    public String toString() {
+        StringBuilder text = new StringBuilder("Customers (" + customerAccounts.size() + " Customer Accounts)");
+        for (CustomerAccount customerAccount : customerAccounts) {
+            text.append(System.lineSeparator()).append("  - ").append(customerAccount);
+        }
+        return text.toString();
+    }
+}

@@ -57,5 +57,23 @@ public class ElectricChargingStationNetwork {
         } catch (IllegalArgumentException error) {
             System.out.println("  -> rejected: " + error.getMessage());
         }
+
+        // US20 - register as Customer
+        CustomerAccountManager customerAccountManager = CustomerAccountManager.getInstance();
+        System.out.println();
+        System.out.println("=== US20: Customers register Customer Accounts ===");
+        customerAccountManager.registerCustomerAccount("Anna Berger", "anna.berger@mail.at", "Secret123");
+        customerAccountManager.registerCustomerAccount("Max Huber", "max.huber@mail.at", "Passw0rd!");
+        System.out.println(customerAccountManager);
+        System.out.println("Is anna.berger@mail.at allowed to charge? " + customerAccountManager.isCustomer("anna.berger@mail.at"));
+        System.out.println("Is lisa.gruber@mail.at allowed to charge? " + customerAccountManager.isCustomer("lisa.gruber@mail.at"));
+
+        System.out.println();
+        System.out.println("A person tries to register with an email address that is already used:");
+        try {
+            customerAccountManager.registerCustomerAccount("Anna Müller", "anna.berger@mail.at", "Other456");
+        } catch (IllegalArgumentException error) {
+            System.out.println("  -> rejected: " + error.getMessage());
+        }
     }
 }
