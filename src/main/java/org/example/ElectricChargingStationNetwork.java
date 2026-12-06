@@ -34,5 +34,28 @@ public class ElectricChargingStationNetwork {
         for (ChargingStation chargingStation : chargingStationManager.readChargingStations()) {
             System.out.println("  - " + chargingStation.getName() + ", " + chargingStation.getAddress());
         }
+
+        // US05 - create Charge Point (AC or DC)
+        System.out.println();
+        System.out.println("=== US05: Owner creates Charge Points ===");
+        chargingStationManager.createChargePoint("Vienna Central", "VIE-1", ChargingMode.AC);
+        chargingStationManager.createChargePoint("Vienna Central", "VIE-2", ChargingMode.AC);
+        chargingStationManager.createChargePoint("Vienna Central", "VIE-3", ChargingMode.DC);
+        chargingStationManager.createChargePoint("Graz Hauptplatz", "GRZ-1", ChargingMode.DC);
+        chargingStationManager.createChargePoint("Graz Hauptplatz", "GRZ-2", ChargingMode.DC);
+        for (ChargingStation chargingStation : chargingStationManager.readChargingStations()) {
+            System.out.println(chargingStation);
+            for (ChargePoint chargePoint : chargingStation.getChargePoints()) {
+                System.out.println("    - " + chargePoint);
+            }
+        }
+
+        System.out.println();
+        System.out.println("Owner tries to create a Charge Point at a Charging Station that does not exist:");
+        try {
+            chargingStationManager.createChargePoint("Salzburg Mitte", "SBG-1", ChargingMode.AC);
+        } catch (IllegalArgumentException error) {
+            System.out.println("  -> rejected: " + error.getMessage());
+        }
     }
 }
