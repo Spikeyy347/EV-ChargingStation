@@ -1,5 +1,7 @@
 package org.example;
 
+import java.util.List;
+
 /**
  * Main class: demonstrates the business objects without any test code (step definitions).
  */
@@ -56,6 +58,19 @@ public class ElectricChargingStationNetwork {
             chargingStationManager.createChargePoint("Salzburg Mitte", "SBG-1", ChargingMode.AC);
         } catch (IllegalArgumentException error) {
             System.out.println("  -> rejected: " + error.getMessage());
+        }
+
+        // US06 - read Charge Points of a Charging Station
+        System.out.println();
+        System.out.println("=== US06: Owner reads the Charge Points of each Charging Station ===");
+        for (ChargingStation chargingStation : chargingStationManager.readChargingStations()) {
+            List<ChargePoint> chargePoints = chargingStationManager.readChargePoints(chargingStation.getName());
+            System.out.println(chargingStation.getName() + ": " + chargePoints.size() + " Charge Point(s), "
+                    + chargingStation.countChargePoints(ChargingMode.AC) + " x AC, "
+                    + chargingStation.countChargePoints(ChargingMode.DC) + " x DC");
+            for (ChargePoint chargePoint : chargePoints) {
+                System.out.println("    - " + chargePoint.getChargePointId() + " (" + chargePoint.getChargingMode() + ")");
+            }
         }
 
         // US20 - register as Customer

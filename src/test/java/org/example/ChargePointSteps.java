@@ -5,6 +5,7 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 
+import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -16,6 +17,8 @@ public class ChargePointSteps {
 
     private final ChargingStationManager chargingStationManager = ChargingStationManager.getInstance();
     private IllegalArgumentException creationError;
+    private List<ChargePoint> chargePointOverview;
+    private IllegalArgumentException readError;
 
     // ---------- Given ----------
 
@@ -50,6 +53,15 @@ public class ChargePointSteps {
         }
     }
 
+    @When("the Owner reads the Charge Points of the Charging Station {string}")
+    public void theOwnerReadsTheChargePointsOfTheChargingStation(String chargingStationName) {
+        try {
+            chargePointOverview = chargingStationManager.readChargePoints(chargingStationName);
+        } catch (IllegalArgumentException error) {
+            readError = error;
+        }
+    }
+
     // ---------- Then ----------
 
     @Then("the Charging Station {string} has {int} Charge Point(s)")
@@ -76,6 +88,40 @@ public class ChargePointSteps {
     public void theChargePointIsNotCreatedBecause(String reason) {
         assertThat(creationError).isNotNull();
         assertThat(creationError).hasMessage(reason);
+    }
+
+    @Then("the Owner sees the following Charge Points:")
+    public void theOwnerSeesTheFollowingChargePoints(DataTable expectedChargePoints) {
+        List<Map<String, String>> shownChargePoints = chargePointOverview.stream()
+                .map(chargePoint -> Map.of(
+                        "charge point", chargePoint.getChargePointId(),
+                        "charging mode", chargePoint.getChargingMode().name()))
+                .toList();
+        assertThat(shownChargePoints).containsExactlyElementsOf(expectedChargePoints.asMaps());
+    }
+
+    @Then("the Owner sees {int} Charge Point(s)")
+    public void theOwnerSeesChargePoints(int expectedNumberOfChargePoints) {
+        assertThat(chargePointOverview).hasSize(expectedNumberOfChargePoints);
+    }
+
+    @Then("the Charging Station {string} offers {int} Charge Point(s) with Charging Mode {chargingMode}")
+    public void theChargingStationOffersChargePointsWithChargingMode(String chargingStationName,
+                                                                     int expectedNumberOfChargePoints,
+                                                                     ChargingMode chargingMode) {
+        assertThat(readChargingStation(chargingStationName).countChargePoints(chargingMode))
+                .isEqualTo(expectedNumberOfChargePoints);
+    }
+
+    @Then("the Owner sees no Charge Points")
+    public void theOwnerSeesNoChargePoints() {
+        assertThat(chargePointOverview).isEmpty();
+    }
+
+    @Then("the Charge Points are not shown because {string}")
+    public void theChargePointsAreNotShownBecause(String reason) {
+        assertThat(readError).isNotNull();
+        assertThat(readError).hasMessage(reason);
     }
 
     private ChargingStation readChargingStation(String chargingStationName) {
