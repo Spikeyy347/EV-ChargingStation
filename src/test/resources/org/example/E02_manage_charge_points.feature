@@ -54,6 +54,80 @@ Feature: E02 - Manage Charge Points
       Then the Charge Point is not created because "The Charging Station 'Vienna Central' already has the maximum of 5 Charge Points"
       And the Charging Station "Vienna Central" has 5 Charge Points
 
+    Scenario: Owner equips all 10 Charging Stations with 2 to 5 Charge Points
+      Given the Owner has created the following Charging Stations:
+        | name                 | address                                      |
+        | Vienna Central       | Mariahilfer Straße 1, 1060 Vienna            |
+        | Vienna Prater        | Praterstern 1, 1020 Vienna                   |
+        | Graz Hauptplatz      | Hauptplatz 1, 8010 Graz                      |
+        | Linz Donau           | Untere Donaulände 7, 4020 Linz               |
+        | Salzburg Mirabell    | Mirabellplatz 4, 5020 Salzburg               |
+        | Innsbruck Altstadt   | Herzog-Friedrich-Straße 3, 6020 Innsbruck    |
+        | Klagenfurt Lindwurm  | Neuer Platz 1, 9020 Klagenfurt               |
+        | St. Pölten Rathaus   | Rathausplatz 1, 3100 St. Pölten              |
+        | Bregenz Seebühne     | Platz der Wiener Symphoniker 1, 6900 Bregenz |
+        | Eisenstadt Esterházy | Esterházyplatz 1, 7000 Eisenstadt            |
+      When the Owner creates the following Charge Points at the Charging Station "Vienna Central":
+        | charge point | charging mode |
+        | VIC-1        | AC            |
+        | VIC-2        | AC            |
+        | VIC-3        | AC            |
+        | VIC-4        | DC            |
+        | VIC-5        | DC            |
+      And the Owner creates the following Charge Points at the Charging Station "Vienna Prater":
+        | charge point | charging mode |
+        | VIP-1        | AC            |
+        | VIP-2        | DC            |
+      And the Owner creates the following Charge Points at the Charging Station "Graz Hauptplatz":
+        | charge point | charging mode |
+        | GRZ-1        | AC            |
+        | GRZ-2        | AC            |
+        | GRZ-3        | DC            |
+        | GRZ-4        | DC            |
+      And the Owner creates the following Charge Points at the Charging Station "Linz Donau":
+        | charge point | charging mode |
+        | LNZ-1        | AC            |
+        | LNZ-2        | AC            |
+        | LNZ-3        | DC            |
+      And the Owner creates the following Charge Points at the Charging Station "Salzburg Mirabell":
+        | charge point | charging mode |
+        | SBG-1        | AC            |
+        | SBG-2        | DC            |
+      And the Owner creates the following Charge Points at the Charging Station "Innsbruck Altstadt":
+        | charge point | charging mode |
+        | IBK-1        | AC            |
+        | IBK-2        | DC            |
+        | IBK-3        | DC            |
+      And the Owner creates the following Charge Points at the Charging Station "Klagenfurt Lindwurm":
+        | charge point | charging mode |
+        | KLU-1        | AC            |
+        | KLU-2        | AC            |
+      And the Owner creates the following Charge Points at the Charging Station "St. Pölten Rathaus":
+        | charge point | charging mode |
+        | STP-1        | AC            |
+        | STP-2        | DC            |
+      And the Owner creates the following Charge Points at the Charging Station "Bregenz Seebühne":
+        | charge point | charging mode |
+        | BRG-1        | AC            |
+        | BRG-2        | AC            |
+        | BRG-3        | DC            |
+      And the Owner creates the following Charge Points at the Charging Station "Eisenstadt Esterházy":
+        | charge point | charging mode |
+        | EIS-1        | AC            |
+        | EIS-2        | AC            |
+        | EIS-3        | DC            |
+        | EIS-4        | DC            |
+      Then the Charging Station "Vienna Central" has 5 Charge Points
+      And the Charging Station "Vienna Prater" has 2 Charge Points
+      And the Charging Station "Graz Hauptplatz" has 4 Charge Points
+      And the Charging Station "Linz Donau" has 3 Charge Points
+      And the Charging Station "Salzburg Mirabell" has 2 Charge Points
+      And the Charging Station "Innsbruck Altstadt" has 3 Charge Points
+      And the Charging Station "Klagenfurt Lindwurm" has 2 Charge Points
+      And the Charging Station "St. Pölten Rathaus" has 2 Charge Points
+      And the Charging Station "Bregenz Seebühne" has 3 Charge Points
+      And the Charging Station "Eisenstadt Esterházy" has 4 Charge Points
+
   Rule: US06 - read Charge Points of a Charging Station
     As Owner, I want to read the Charge Points of a Charging Station,
     so that I know how many Charge Points and which Charging Modes each Charging Station offers.

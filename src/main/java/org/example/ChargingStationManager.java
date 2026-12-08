@@ -86,6 +86,18 @@ public final class ChargingStationManager {
                 .filter(chargePoint -> chargePoint.getChargePointId().equalsIgnoreCase(chargePointId))
                 .findFirst();
     }
+    /**
+     * US13: sets the Operating Status of a Charge Point (available, occupied or out of order).
+     */
+
+    public void setOperatingSatus(String chargePointId, OperatingStatus operatingStatus){
+        Optional<ChargePoint> chargePoint = readChargePoint(chargePointId);
+        if (chargePoint.isEmpty()){
+            throw new IllegalArgumentException("The Charge Point '" +chargePointId+ "' does not exist");
+        }
+        chargePoint.get().setOperatingStatus(operatingStatus);
+    }
+
 
     private ChargingStation readExistingChargingStation(String chargingStationName) {
         return readChargingStation(chargingStationName)

@@ -73,6 +73,22 @@ public class ElectricChargingStationNetwork {
             }
         }
 
+        //US13 - set Charge Point state (Operating Status)
+        System.out.println();
+        System.out.println("=== US13: Owner sets the Operating Status of Charge Points ===");
+        chargingStationManager.setOperatingSatus("VIE-3", OperatingStatus.OUT_OF_ORDER);
+        chargingStationManager.setOperatingSatus("GRZ-1", OperatingStatus.OCCUPIED);
+        System.out.println(chargingStationManager.readChargePoint("VIE-3").get());
+        System.out.println(chargingStationManager.readChargePoint("GRZ-1").get());
+
+        System.out.println();
+        System.out.println("Owner tries to set the Operating Status of a Charge Point that does not exist:");
+        try {
+            chargingStationManager.setOperatingSatus("XYZ-3", OperatingStatus.OCCUPIED);
+        } catch (IllegalArgumentException error){
+            System.out.println("rejected" + error.getMessage());
+        }
+
         // US20 - register as Customer
         CustomerAccountManager customerAccountManager = CustomerAccountManager.getInstance();
         System.out.println();
