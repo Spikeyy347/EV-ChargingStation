@@ -116,6 +116,29 @@ public class ElectricChargingStationNetwork {
         }
 
 
+        // US11 - read Network Status List (Owner)
+        System.out.println();
+        System.out.println("=== US11: Owner reads the Network Status List ===");
+        NetworkStatusList networkStatusList = chargingStationManager.readNetworkStatusList();
+        System.out.println(networkStatusList);
+
+        // US26 - read Network Status List (Customer)
+        System.out.println();
+        System.out.println("=== US26: Customer reads the Network Status List ===");
+        for (ChargingStation chargingStation : chargingStationManager.readNetworkStatusList().getChargingStations()) {
+            System.out.println(chargingStation.getName() + ": Energy AC " + chargingStation.getEnergyPriceAC()
+                    + " EUR/kWh, Energy DC " + chargingStation.getEnergyPriceDC()
+                    + " EUR/kWh, Parking AC " + chargingStation.getParkingPriceAC()
+                    + " EUR/min, Parking DC " + chargingStation.getParkingPriceDC() + " EUR/min");
+            List<ChargePoint> availableChargePoints = chargingStation.getAvailableChargePoints();
+            if (availableChargePoints.isEmpty()) {
+                System.out.println("    no available Charge Points");
+            }
+            for (ChargePoint chargePoint : availableChargePoints) {
+                System.out.println("    - " + chargePoint.getChargePointId() + " (" + chargePoint.getChargingMode() + ") is available");
+            }
+        }
+
         // US20 - register as Customer
         CustomerAccountManager customerAccountManager = CustomerAccountManager.getInstance();
         System.out.println();
