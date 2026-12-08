@@ -150,5 +150,22 @@ public class ElectricChargingStationNetwork {
         } catch (IllegalArgumentException error) {
             System.out.println("  -> rejected: " + error.getMessage());
         }
+
+        //US24 -  top up Balance ( prepaid)
+        System.out.println();
+        System.out.println("=== US24: Customer tops up the Balance ===");
+        customerAccountManager.topUp("anna.berger@mail.at", new BigDecimal("20.00"));
+        customerAccountManager.topUp("anna.berger@mail.at", new BigDecimal("12.50"));
+        CustomerAccount anna = customerAccountManager.readRegisteredCustomerAccount("anna.berger@mail.at");
+        System.out.println("balance of Anna Berger: " + anna.getBalance() + " EUR");
+
+        System.out.println();
+        System.out.println("Customer tries to top up 0 EUR");
+        try {
+            customerAccountManager.topUp("anna.berger@mail.at", new BigDecimal("0"));
+        } catch ( IllegalArgumentException error){
+            System.out.println(" rejected: " + error.getMessage());
+        }
+
     }
 }

@@ -81,6 +81,17 @@ public class CustomerAccount {
         return balance;
     }
 
+    /**
+     * US24: tops up the balance (prepaid), so that the Customer can pay for Charging Sessions
+     */
+
+    public void topUp(BigDecimal amount) {
+        if( amount.compareTo(BigDecimal.ZERO) <= 0){
+            throw new IllegalArgumentException(("The Top-up amount must be greater than 0"));
+        }
+        balance = balance.add(amount);
+    }
+
     @Override
     public String toString() {
         return "Customer Account of '" + name + "' (" + email + ") with Balance " + balance + " €";
