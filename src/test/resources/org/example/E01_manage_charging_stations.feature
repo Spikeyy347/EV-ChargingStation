@@ -68,3 +68,21 @@ Feature: E01 - Manage Charging Stations
       And the Owner reads all Charging Stations
       Then the Owner sees 3 Charging Stations
       And the Owner sees the Charging Station "Linz Donau" with address "Untere Donaulände 7, 4020 Linz"
+
+
+    Scenario: Owner reads the 10 Charging Stations of the Charging Network
+      Given the Owner has created the following Charging Stations:
+        | name                 | address                                      |
+        | Vienna Central       | Mariahilfer Straße 1, 1060 Vienna            |
+        | Vienna Prater        | Praterstern 1, 1020 Vienna                   |
+        | Graz Hauptplatz      | Hauptplatz 1, 8010 Graz                      |
+        | Linz Donau           | Untere Donaulände 7, 4020 Linz               |
+        | Salzburg Mirabell    | Mirabellplatz 4, 5020 Salzburg               |
+        | Innsbruck Altstadt   | Herzog-Friedrich-Straße 3, 6020 Innsbruck    |
+        | Klagenfurt Lindwurm  | Neuer Platz 1, 9020 Klagenfurt               |
+        | St. Pölten Rathaus   | Rathausplatz 1, 3100 St. Pölten              |
+        | Bregenz Seebühne     | Platz der Wiener Symphoniker 1, 6900 Bregenz |
+        | Eisenstadt Esterházy | Esterházyplatz 1, 7000 Eisenstadt            |
+      When the Owner reads all Charging Stations
+      Then the Owner sees 10 Charging Stations
+      And the Owner sees the Charging Station "Eisenstadt Esterházy" with address "Esterházyplatz 1, 7000 Eisenstadt"
