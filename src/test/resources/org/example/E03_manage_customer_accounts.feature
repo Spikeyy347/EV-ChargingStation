@@ -49,3 +49,17 @@ Feature: E03 - Manage Customer Accounts
         | Anna Berger |                     | Secret123 | The email address of a Customer is missing           |
         | Anna Berger | anna.berger.mail.at | Secret123 | The email address 'anna.berger.mail.at' is not valid |
         | Anna Berger | anna.berger@mail.at |           | The Password of a Customer Account is missing        |
+
+
+    Scenario: 5 persons register Customer Accounts
+      Given the Charging Network has no Customer Accounts
+      When the following persons register:
+        | name          | email                 | password  |
+        | Anna Berger   | anna.berger@mail.at   | Secret123 |
+        | Max Huber     | max.huber@mail.at     | Passw0rd! |
+        | Sophie Wagner | sophie.wagner@mail.at | Sunny2026 |
+        | David Gruber  | david.gruber@mail.at  | Charge#77 |
+        | Mia Bauer     | mia.bauer@mail.at     | Volt4Mia! |
+      Then the Charging Network contains 5 Customer Accounts
+      And "mia.bauer@mail.at" is a Customer and is allowed to charge
+      And the Customer Account "david.gruber@mail.at" belongs to "David Gruber"
