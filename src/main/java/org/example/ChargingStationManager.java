@@ -1,5 +1,6 @@
 package org.example;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -96,6 +97,17 @@ public final class ChargingStationManager {
             throw new IllegalArgumentException("The Charge Point '" +chargePointId+ "' does not exist");
         }
         chargePoint.get().setOperatingStatus(operatingStatus);
+    }
+
+
+    /**
+     * US09: sets the four Prices of a Charging Station.
+     * The Prices are valid for all Charge Points of this Charging Station.
+     */
+    public void setPrices(String chargingStationName, BigDecimal energyPriceAC, BigDecimal energyPriceDC,
+                          BigDecimal parkingPriceAC, BigDecimal parkingPriceDC){
+        ChargingStation chargingStation = readExistingChargingStation(chargingStationName);
+        chargingStation.setPrices(energyPriceAC,energyPriceDC,parkingPriceAC,parkingPriceDC);
     }
 
 
