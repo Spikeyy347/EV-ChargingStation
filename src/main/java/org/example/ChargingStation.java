@@ -99,6 +99,15 @@ public class ChargingStation {
     }
 
     /**
+     * US26: the Charge Points of this Charging Station whose Operating Status is available.
+     */
+    public List<ChargePoint> getAvailableChargePoints() {
+        return chargePoints.stream()
+                .filter(ChargePoint::isAvailable)
+                .toList();
+    }
+
+    /**
      * US06: counts the Charge Points of this Charging Station with the given Charging Mode.
      */
     public int countChargePoints(ChargingMode chargingMode) {

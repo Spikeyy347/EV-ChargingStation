@@ -111,6 +111,14 @@ public final class ChargingStationManager {
     }
 
 
+    /**
+     * US11 / US26: reads the Network Status List with the currently valid Prices of each
+     * Charging Station and the Operating Status of each of its Charge Points.
+     */
+    public NetworkStatusList readNetworkStatusList() {
+        return new NetworkStatusList(chargingStations);
+    }
+
     private ChargingStation readExistingChargingStation(String chargingStationName) {
         return readChargingStation(chargingStationName)
                 .orElseThrow(() -> new IllegalArgumentException(
