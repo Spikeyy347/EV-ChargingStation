@@ -1,5 +1,6 @@
 package org.example;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -88,6 +89,32 @@ public class ElectricChargingStationNetwork {
         } catch (IllegalArgumentException error){
             System.out.println("rejected" + error.getMessage());
         }
+
+        //US09 - set Prices of a Charging Station
+        System.out.println();
+        System.out.println("=== US09: Owner sets the Prices of the Charging Stations ===");
+        chargingStationManager.setPrices("Vienna Central",
+                new BigDecimal("0.40"), new BigDecimal("0.65"), new BigDecimal("0.05"), new BigDecimal("0.10"));
+        chargingStationManager.setPrices("Graz Hauptplatz",
+                new BigDecimal("0.40"), new BigDecimal("0.60"), new BigDecimal("0.04"), new BigDecimal("0.08"));
+
+        for(ChargingStation chargingStation : chargingStationManager.readChargingStations()){
+            System.out.println(chargingStation.getName() + ":");
+            System.out.println(" Energy Price AC: " + chargingStation.getEnergyPriceAC() + " EUR price per kwh");
+            System.out.println(" Energy Price DC: " + chargingStation.getEnergyPriceDC() + " EUR price per kwh");
+            System.out.println(" Parking Price AC: " + chargingStation.getParkingPriceAC() + " EUR price per minute");
+            System.out.println(" Parking Price DC: " + chargingStation.getParkingPriceDC() + " EUR price per minute");
+        }
+
+        System.out.println();
+        System.out.println("Owner tries to set a negative price: ");
+        try{
+            chargingStationManager.setPrices("Linz Donau",
+                    new BigDecimal("-0.10"),new BigDecimal("0.60"),new BigDecimal("0.04"),new BigDecimal("0.08"));
+        } catch (IllegalArgumentException error){
+            System.out.println(("Rejected: " + error.getMessage()));
+        }
+
 
         // US20 - register as Customer
         CustomerAccountManager customerAccountManager = CustomerAccountManager.getInstance();

@@ -1,7 +1,9 @@
 package org.example;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+
 
 /**
  * A Charging Station is a location of the Charging Network with one or more Charge Points.
@@ -14,6 +16,10 @@ public class ChargingStation {
     private String name;
     private String address;
     private final List<ChargePoint> chargePoints = new ArrayList<>();
+    private BigDecimal energyPriceAC = BigDecimal.ZERO;
+    private BigDecimal energyPriceDC = BigDecimal.ZERO;
+    private BigDecimal parkingPriceAC = BigDecimal.ZERO;
+    private BigDecimal parkingPriceDC = BigDecimal.ZERO;
 
     public ChargingStation(String name, String address) {
         setName(name);
@@ -43,6 +49,50 @@ public class ChargingStation {
         this.address = address;
         return this;
     }
+
+    public BigDecimal getEnergyPriceAC(){
+        return energyPriceAC;
+    }
+
+    public BigDecimal getEnergyPriceDC(){
+        return energyPriceDC;
+    }
+
+    public BigDecimal getParkingPriceAC(){
+        return parkingPriceAC;
+    }
+
+    public BigDecimal getParkingPriceDC(){
+        return parkingPriceDC;
+    }
+
+    /**
+     * US09: sets the four Prices of this Charging Station.
+     * Energy Prices are in EUR per kWh, Parking Prices are in EUR per minute.
+     */
+
+    public void setPrices(BigDecimal energyPriceAC, BigDecimal energyPriceDC, BigDecimal parkingPriceAC,
+                          BigDecimal parkingPriceDC){
+        if(energyPriceAC.compareTo(BigDecimal.ZERO)<0){
+            throw new IllegalArgumentException("A Price must not be negative");
+        }
+        if(energyPriceDC.compareTo(BigDecimal.ZERO)<0){
+            throw new IllegalArgumentException("A Price must not be negative");
+        }
+        if(parkingPriceAC.compareTo(BigDecimal.ZERO)<0){
+            throw new IllegalArgumentException("A Price must not be negative");
+        }
+        if(parkingPriceDC.compareTo(BigDecimal.ZERO)<0){
+            throw new IllegalArgumentException("A Price must not be negative");
+        }
+
+        this.energyPriceAC = energyPriceAC;
+        this.energyPriceDC = energyPriceDC;
+        this.parkingPriceAC = parkingPriceAC;
+        this.parkingPriceDC = parkingPriceDC;
+    }
+
+
 
     public List<ChargePoint> getChargePoints() {
         return List.copyOf(chargePoints);
