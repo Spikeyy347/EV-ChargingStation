@@ -17,6 +17,8 @@ public class CustomerAccountSteps {
 
     private final CustomerAccountManager customerAccountManager = CustomerAccountManager.getInstance();
     private IllegalArgumentException registrationError;
+    private CustomerAccount readCustomerAccount;
+    private IllegalArgumentException readError;
 
     // ---------- Given ----------
 
@@ -28,6 +30,11 @@ public class CustomerAccountSteps {
     @Given("the person {string} has registered with email {string} and Password {string}")
     public void thePersonHasRegistered(String name, String email, String password) {
         customerAccountManager.registerCustomerAccount(name, email, password);
+    }
+
+    @Given("the following persons have registered:")
+    public void theFollowingPersonsHaveRegistered(DataTable persons) {
+        theFollowingPersonsRegister(persons);
     }
 
     // ---------- When ----------
@@ -46,6 +53,15 @@ public class CustomerAccountSteps {
         for (Map<String, String> person : persons.asMaps()) {
             customerAccountManager.registerCustomerAccount(
                     person.get("name"), person.get("email"), person.get("password"));
+        }
+    }
+
+    @When("the Customer/person {string} reads the Customer Account")
+    public void theCustomerReadsTheCustomerAccount(String email) {
+        try {
+            readCustomerAccount = customerAccountManager.readRegisteredCustomerAccount(email);
+        } catch (IllegalArgumentException error) {
+            readError = error;
         }
     }
 
@@ -83,5 +99,37 @@ public class CustomerAccountSteps {
     public void theCustomerAccountIsNotRegisteredBecause(String reason) {
         assertThat(registrationError).isNotNull();
         assertThat(registrationError).hasMessage(reason);
+    }
+
+    @Then("the Customer sees the following registration data:")
+    public void theCustomerSeesTheFollowingRegistrationData(Map<String, String> registrationData) {
+        assertThat(readCustomerAccount).isNotNull();
+        assertThat(readCustomerAccount.getName()).isEqualTo(registrationData.get("name"));
+        assertThat(readCustomerAccount.getEmail()).isEqualTo(registrationData.get("email"));
+    }
+
+    @Then("the Customer sees a Balance of {bigdecimal} EUR")
+    public void theCustomerSeesABalanceOf(BigDecimal expectedBalance) {
+        assertThat(readCustomerAccount).isNotNull();
+        assertThat(readCustomerAccount.getBalance()).isEqualByComparingTo(expectedBalance);
+    }
+
+    @Then("the Customer sees the Password as {string}")
+    public void theCustomerSeesThePasswordAs(String maskedPassword) {
+        assertThat(readCustomerAccount).isNotNull();
+        assertThat(readCustomerAccount.getMaskedPassword()).isEqualTo(maskedPassword);
+    }
+
+    @Then("the Customer Account does not show the Password {string}")
+    public void theCustomerAccountDoesNotShowThePassword(String password) {
+        assertThat(readCustomerAccount).isNotNull();
+        assertThat(readCustomerAccount.getMaskedPassword()).isNotEqualTo(password);
+        assertThat(readCustomerAccount.toString()).doesNotContain(password);
+    }
+
+    @Then("the Customer Account cannot be read because {string}")
+    public void theCustomerAccountCannotBeReadBecause(String reason) {
+        assertThat(readError).isNotNull();
+        assertThat(readError).hasMessage(reason);
     }
 }

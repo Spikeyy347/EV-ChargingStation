@@ -49,3 +49,43 @@ Feature: E03 - Manage Customer Accounts
         | Anna Berger |                     | Secret123 | The email address of a Customer is missing           |
         | Anna Berger | anna.berger.mail.at | Secret123 | The email address 'anna.berger.mail.at' is not valid |
         | Anna Berger | anna.berger@mail.at |           | The Password of a Customer Account is missing        |
+
+  Rule: US21 - read Customer Account
+    As Customer, I want to read my Customer Account,
+    so that I can verify that my registration data is correct.
+
+    Scenario: Customer reads the registration data of the Customer Account
+      Given the person "Anna Berger" has registered with email "anna.berger@mail.at" and Password "Secret123"
+      When the Customer "anna.berger@mail.at" reads the Customer Account
+      Then the Customer sees the following registration data:
+        | name  | Anna Berger         |
+        | email | anna.berger@mail.at |
+      And the Customer sees a Balance of 0.00 EUR
+
+    Scenario: The Password is not shown in plain text
+      Given the person "Anna Berger" has registered with email "anna.berger@mail.at" and Password "Secret123"
+      When the Customer "anna.berger@mail.at" reads the Customer Account
+      Then the Customer sees the Password as "********"
+      And the Customer Account does not show the Password "Secret123"
+
+    Scenario: Customer only sees the own Customer Account
+      Given the following persons have registered:
+        | name        | email               | password  |
+        | Anna Berger | anna.berger@mail.at | Secret123 |
+        | Max Huber   | max.huber@mail.at   | Passw0rd! |
+      When the Customer "max.huber@mail.at" reads the Customer Account
+      Then the Customer sees the following registration data:
+        | name  | Max Huber         |
+        | email | max.huber@mail.at |
+
+    Scenario: The email address is not case-sensitive when reading a Customer Account
+      Given the person "Anna Berger" has registered with email "anna.berger@mail.at" and Password "Secret123"
+      When the Customer "Anna.Berger@Mail.at" reads the Customer Account
+      Then the Customer sees the following registration data:
+        | name  | Anna Berger         |
+        | email | anna.berger@mail.at |
+
+    Scenario: A person without a Customer Account cannot read a Customer Account
+      Given the Charging Network has no Customer Accounts
+      When the person "max.huber@mail.at" reads the Customer Account
+      Then the Customer Account cannot be read because "No Customer Account with the email address 'max.huber@mail.at' exists"

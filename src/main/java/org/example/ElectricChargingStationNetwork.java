@@ -90,5 +90,22 @@ public class ElectricChargingStationNetwork {
         } catch (IllegalArgumentException error) {
             System.out.println("  -> rejected: " + error.getMessage());
         }
+
+        // US21 - read Customer Account
+        System.out.println();
+        System.out.println("=== US21: Customer reads the own Customer Account ===");
+        CustomerAccount annasCustomerAccount = customerAccountManager.readRegisteredCustomerAccount("anna.berger@mail.at");
+        System.out.println("  Name:     " + annasCustomerAccount.getName());
+        System.out.println("  Email:    " + annasCustomerAccount.getEmail());
+        System.out.println("  Password: " + annasCustomerAccount.getMaskedPassword());
+        System.out.println("  Balance:  " + annasCustomerAccount.getBalance() + " EUR");
+
+        System.out.println();
+        System.out.println("A person without a Customer Account tries to read a Customer Account:");
+        try {
+            customerAccountManager.readRegisteredCustomerAccount("lisa.gruber@mail.at");
+        } catch (IllegalArgumentException error) {
+            System.out.println("  -> rejected: " + error.getMessage());
+        }
     }
 }

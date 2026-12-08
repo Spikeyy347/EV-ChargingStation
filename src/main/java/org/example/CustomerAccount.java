@@ -3,10 +3,15 @@ package org.example;
 import java.math.BigDecimal;
 
 /**
- * As Customer, I want to register a Customer Account, so that I become a Customer
+ * US20: As Customer, I want to register a Customer Account, so that I become a Customer
  * and am allowed to charge my Vehicle in the Charging Network.
+ * US21: As Customer, I want to read my Customer Account,
+ * so that I can verify that my registration data is correct.
  */
 public class CustomerAccount {
+
+    /** US21: the Password is never shown in plain text, only as this mask. */
+    public static final String MASKED_PASSWORD = "********";
 
     private String name;
     private String email;
@@ -59,6 +64,14 @@ public class CustomerAccount {
         return this;
     }
 
+
+    /**
+     * US21: the Password as it is shown to the Customer (always masked,
+     * the same length for every Password so that nothing about it is revealed).
+     */
+    public String getMaskedPassword() {
+        return MASKED_PASSWORD;
+    }
 
     public boolean hasPassword(String password) {
         return this.password.equals(password);
