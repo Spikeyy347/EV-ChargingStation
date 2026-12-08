@@ -1,6 +1,10 @@
 package org.example;
 
-import ...
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Step definitions for E05 - Manage Operating Status.

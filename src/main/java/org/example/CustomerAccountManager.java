@@ -35,6 +35,18 @@ public final class CustomerAccountManager {
                 .findFirst();
     }
 
+    /**
+     * US21: reads the Customer Account with the given email address (ignoring upper/lower case),
+     * so that the Customer can verify the registration data.
+     *
+     * @throws IllegalArgumentException if no Customer Account with this email address exists
+     */
+    public CustomerAccount readRegisteredCustomerAccount(String email) {
+        return readCustomerAccount(email)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No Customer Account with the email address '" + email + "' exists"));
+    }
+
     public boolean isCustomer(String email) {
         return readCustomerAccount(email).isPresent();
     }
