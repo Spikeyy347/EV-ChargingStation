@@ -1,5 +1,6 @@
 package org.example;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -46,6 +47,16 @@ public final class CustomerAccountManager {
                 .orElseThrow(() -> new IllegalArgumentException(
                         "No Customer Account with the email address '" + email + "' exists"));
     }
+
+    /**
+     * US24: the customer tops up the balance of the Customer Account (prepaid)
+     */
+    public void topUp(String email, BigDecimal amount){
+        CustomerAccount customerAccount = readRegisteredCustomerAccount(email);
+        customerAccount.topUp(amount);
+    }
+
+
 
     public boolean isCustomer(String email) {
         return readCustomerAccount(email).isPresent();
