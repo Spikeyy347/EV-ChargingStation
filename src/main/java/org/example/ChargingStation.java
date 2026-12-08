@@ -49,6 +49,15 @@ public class ChargingStation {
     }
 
     /**
+     * US06: counts the Charge Points of this Charging Station with the given Charging Mode.
+     */
+    public int countChargePoints(ChargingMode chargingMode) {
+        return (int) chargePoints.stream()
+                .filter(chargePoint -> chargePoint.getChargingMode() == chargingMode)
+                .count();
+    }
+
+    /**
      * Adds a Charge Point to this Charging Station.
      * Use {@link ChargingStationManager#createChargePoint} to create a Charge Point,
      * because only the manager can check that its ID is unique in the whole Charging Network.

@@ -59,15 +59,22 @@ public final class ChargingStationManager {
      *                                  already has the maximum number of Charge Points
      */
     public ChargePoint createChargePoint(String chargingStationName, String chargePointId, ChargingMode chargingMode) {
-        ChargingStation chargingStation = readChargingStation(chargingStationName)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "The Charging Station '" + chargingStationName + "' does not exist"));
+        ChargingStation chargingStation = readExistingChargingStation(chargingStationName);
         if (readChargePoint(chargePointId).isPresent()) {
             throw new IllegalArgumentException("A Charge Point with the ID '" + chargePointId + "' already exists");
         }
         ChargePoint chargePoint = new ChargePoint(chargePointId, chargingMode);
         chargingStation.addChargePoint(chargePoint);
         return chargePoint;
+    }
+
+    /**
+     * US06: reads the Charge Points of a Charging Station, in the order they were created.
+     *
+     * @throws IllegalArgumentException if the Charging Station does not exist
+     */
+    public List<ChargePoint> readChargePoints(String chargingStationName) {
+        return readExistingChargingStation(chargingStationName).getChargePoints();
     }
 
     /**
@@ -78,6 +85,12 @@ public final class ChargingStationManager {
                 .flatMap(chargingStation -> chargingStation.getChargePoints().stream())
                 .filter(chargePoint -> chargePoint.getChargePointId().equalsIgnoreCase(chargePointId))
                 .findFirst();
+    }
+
+    private ChargingStation readExistingChargingStation(String chargingStationName) {
+        return readChargingStation(chargingStationName)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "The Charging Station '" + chargingStationName + "' does not exist"));
     }
 
     /**
