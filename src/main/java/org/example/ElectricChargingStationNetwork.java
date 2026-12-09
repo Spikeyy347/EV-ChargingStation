@@ -234,7 +234,23 @@ public class ElectricChargingStationNetwork {
         } catch (IllegalArgumentException error) {
             System.out.println("  -> rejected: " + error.getMessage());
         }
-        
+
+        //US18 - read Balance of a Customer (Owner)
+        System.out.println();
+        System.out.println("=== US18: Owner reads the Balance of a Customer ===");
+        CustomerAccount annasAccount = customerAccountManager.readRegisteredCustomerAccount("anna.berger@mail.at");
+        CustomerAccount maxsAccount = customerAccountManager.readRegisteredCustomerAccount("max.huber@mail.at");
+        System.out.println("Balance of " +  annasAccount.getName() + ": " + annasAccount.getBalance() + " EUR");
+        System.out.println("Balance of " +  maxsAccount.getName() + ": " + maxsAccount.getBalance() + " EUR");
+        System.out.println();
+        System.out.println("Owner tries to read the Balance of a person without a Customer Account:");
+        try {
+            customerAccountManager.readRegisteredCustomerAccount("lisa.gruber@mail.at");
+        } catch (IllegalArgumentException error) {
+            System.out.println("  -> rejected: " + error.getMessage());
+        }
+
+
         // US29 - start and end a Charging Session
         System.out.println();
         System.out.println("=== US29: Customer starts and ends a Charging Session ===");
