@@ -140,6 +140,7 @@ public class ElectricChargingStationNetwork {
             }
         }
 
+
         // US20 - register as Customer
         CustomerAccountManager customerAccountManager = CustomerAccountManager.getInstance();
         System.out.println();
@@ -173,6 +174,16 @@ public class ElectricChargingStationNetwork {
             customerAccountManager.readRegisteredCustomerAccount("lisa.gruber@mail.at");
         } catch (IllegalArgumentException error) {
             System.out.println("  -> rejected: " + error.getMessage());
+        }
+        // US15 - read Customer Accounts
+        System.out.println();
+        System.out.println("=== US15: Owner reads all Customer Accounts ===");
+        List<CustomerAccount> customerAccounts = customerAccountManager.readCustomerAccounts();
+        System.out.println(customerAccounts.size() + " registered Customer(s):");
+        for (CustomerAccount customerAccount : customerAccounts) {
+            System.out.println("  - " + customerAccount.getName()
+                    + " (" + customerAccount.getEmail() + "), Balance: "
+                    + customerAccount.getBalance() + " EUR");
         }
 
         //US24 -  top up Balance ( prepaid)

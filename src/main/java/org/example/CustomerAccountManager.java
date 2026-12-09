@@ -27,6 +27,7 @@ public final class CustomerAccountManager {
     }
 
     public List<CustomerAccount> readCustomerAccounts() {
+
         return List.copyOf(customerAccounts);
     }
 

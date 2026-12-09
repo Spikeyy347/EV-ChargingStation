@@ -6,6 +6,7 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -19,6 +20,7 @@ public class CustomerAccountSteps {
     private IllegalArgumentException registrationError;
     private CustomerAccount readCustomerAccount;
     private IllegalArgumentException readError;
+    private List<CustomerAccount> customerAccountOverview;
 
     // ---------- Given ----------
 
@@ -63,6 +65,10 @@ public class CustomerAccountSteps {
         } catch (IllegalArgumentException error) {
             readError = error;
         }
+    }
+    @When("the Owner reads all Customer Accounts")
+    public void theOwnerReadsAllCustomerAccounts() {
+        customerAccountOverview = customerAccountManager.readCustomerAccounts();
     }
 
     // ---------- Then ----------
@@ -131,5 +137,38 @@ public class CustomerAccountSteps {
     public void theCustomerAccountCannotBeReadBecause(String reason) {
         assertThat(readError).isNotNull();
         assertThat(readError).hasMessage(reason);
+    }
+    @Then("the Owner sees the following Customer Accounts:")
+    public void theOwnerSeesTheFollowingCustomerAccounts(DataTable expectedCustomerAccounts) {
+        List<Map<String, String>> expectedRows = expectedCustomerAccounts.asMaps();
+        assertThat(customerAccountOverview).hasSize(expectedRows.size());
+
+        for (int index = 0; index < expectedRows.size(); index++) {
+            Map<String, String> expected = expectedRows.get(index);
+            CustomerAccount customerAccount = customerAccountOverview.get(index);
+
+            assertThat(customerAccount.getName()).isEqualTo(expected.get("name"));
+            assertThat(customerAccount.getEmail()).isEqualTo(expected.get("email"));
+            assertThat(customerAccount.getBalance()).isEqualByComparingTo(new BigDecimal(expected.get("balance")));
+        }
+    }
+
+    @Then("the Owner sees {int} Customer Account(s)")
+    public void theOwnerSeesCustomerAccounts(int expectedNumberOfCustomerAccounts) {
+        assertThat(customerAccountOverview).hasSize(expectedNumberOfCustomerAccounts);
+    }
+
+    @Then("the overview of Customer Accounts contains {string}")
+    public void theOverviewOfCustomerAccountsContains(String email) {
+        assertThat(customerAccountOverview)
+                .extracting(CustomerAccount::getEmail)
+                .contains(email);
+    }
+    @Then("the overview of Customer Accounts does not show the Password {string}")
+    public void theOverviewOfCustomerAccountsDoesNotShowThePassword(String password) {
+        for (CustomerAccount customerAccount : customerAccountOverview) {
+            assertThat(customerAccount.toString()).doesNotContain(password);
+            assertThat(customerAccount.getMaskedPassword()).isNotEqualTo(password);
+        }
     }
 }
