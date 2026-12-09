@@ -57,7 +57,14 @@ public final class CustomerAccountManager {
         customerAccount.topUp(amount);
     }
 
+    /**
+     * US33: the Customer reads the Balance of the own Customer Account.
+     */
 
+    public BigDecimal readBalance(String email){
+        CustomerAccount customerAccount = readRegisteredCustomerAccount(email);
+        return  customerAccount.getBalance();
+    }
 
     public boolean isCustomer(String email) {
         return readCustomerAccount(email).isPresent();

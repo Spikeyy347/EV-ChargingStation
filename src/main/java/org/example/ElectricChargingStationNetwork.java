@@ -265,5 +265,18 @@ public class ElectricChargingStationNetwork {
         } catch (IllegalArgumentException error) {
             System.out.println("  -> rejected: " + error.getMessage());
         }
+
+        //US33 - read Balance
+        System.out.println();
+        System.out.println("=== US33: Customer reads the Balance ===");
+        System.out.println("Balance of anna.berger@mail.at: " +customerAccountManager.readBalance("anna.berger@mail.at") + " EUR");
+        System.out.println("Balance of max.huber@mail.at: " + customerAccountManager.readBalance("max.huber@mail.at") + " EUR");
+        System.out.println();
+        System.out.println("A person without a Customer Account tries to read a Balance:");
+        try{
+            customerAccountManager.readBalance("lisa.gruber@mail.at");
+        } catch( IllegalArgumentException error) {
+            System.out.println("  -> rejected: " + error.getMessage());
+        }
     }
 }
