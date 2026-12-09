@@ -21,6 +21,8 @@ public class ChargingSessionSteps {
     private ChargingSession readChargingSession;
     private BigDecimal chargingSessionCosts;
     private IllegalArgumentException readError;
+    private IllegalArgumentException startError;
+    private IllegalArgumentException endError;
 
     // ---------- Given ----------
 
@@ -53,6 +55,24 @@ public class ChargingSessionSteps {
             readError = error;
         }
     }
+    @When("the Customer {string} starts a Charging Session at the Charge Point {string} at {dateTime}")
+    public void theCustomerStartsAChargingSession(String customerEmail, String chargePointId, LocalDateTime startTime) {
+        try {
+            chargingSession = chargingSessionManager.startChargingSession(customerEmail, chargePointId, startTime);
+        } catch (IllegalArgumentException error) {
+            startError = error;
+        }
+    }
+
+    @When("the Customer ends the Charging Session at {dateTime} with {bigdecimal} kWh Charged Energy")
+    public void theCustomerEndsTheChargingSession(LocalDateTime endTime, BigDecimal chargedEnergy) {
+        try {
+            chargingSessionManager.endChargingSession(chargingSession.getChargingSessionId(), endTime, chargedEnergy);
+        } catch (IllegalArgumentException error) {
+            endError = error;
+        }
+    }
+
 
     // ---------- Then ----------
 
@@ -81,5 +101,29 @@ public class ChargingSessionSteps {
     public void theChargingSessionCostsAreNotShownBecause(String reason) {
         assertThat(readError).isNotNull();
         assertThat(readError).hasMessage(reason);
+    }
+    @Then("the Charging Session is running")
+    public void theChargingSessionIsRunning() {
+        assertThat(startError).isNull();
+        assertThat(chargingSession).isNotNull();
+        assertThat(chargingSession.isEnded()).isFalse();
+    }
+
+    @Then("the Charging Session has ended")
+    public void theChargingSessionHasEnded() {
+        assertThat(endError).isNull();
+        assertThat(chargingSession.isEnded()).isTrue();
+    }
+
+    @Then("the Charging Session is not started because {string}")
+    public void theChargingSessionIsNotStartedBecause(String reason) {
+        assertThat(startError).isNotNull();
+        assertThat(startError).hasMessage(reason);
+    }
+
+    @Then("the Charging Session is not ended because {string}")
+    public void theChargingSessionIsNotEndedBecause(String reason) {
+        assertThat(endError).isNotNull();
+        assertThat(endError).hasMessage(reason);
     }
 }

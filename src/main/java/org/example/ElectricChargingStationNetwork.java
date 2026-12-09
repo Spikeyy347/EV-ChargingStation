@@ -223,5 +223,36 @@ public class ElectricChargingStationNetwork {
         } catch (IllegalArgumentException error) {
             System.out.println("  -> rejected: " + error.getMessage());
         }
+        
+        // US29 - start and end a Charging Session
+        System.out.println();
+        System.out.println("=== US29: Customer starts and ends a Charging Session ===");
+        CustomerAccount annasCustomerAccountForCharging = customerAccountManager.readRegisteredCustomerAccount("anna.berger@mail.at");
+        System.out.println("Balance of Anna before charging: " + annasCustomerAccountForCharging.getBalance() + " EUR");
+        ChargingSession annasNextChargingSession = chargingSessionManager.startChargingSession(
+                "anna.berger@mail.at", "VIE-2", LocalDateTime.of(2026, 12, 9, 14, 0));
+        System.out.println("  started: " + annasNextChargingSession);
+        System.out.println("  " + chargingStationManager.readChargePoint("VIE-2").get());
+        chargingSessionManager.endChargingSession(annasNextChargingSession.getChargingSessionId(),
+                LocalDateTime.of(2026, 12, 9, 14, 30), new BigDecimal("15"));
+        System.out.println("  ended:   " + annasNextChargingSession);
+        System.out.println("  " + chargingStationManager.readChargePoint("VIE-2").get());
+        System.out.println("Balance of Anna after charging: " + annasCustomerAccountForCharging.getBalance() + " EUR");
+
+        System.out.println();
+        System.out.println("Max tries to start a Charging Session without a positive Balance:");
+        try {
+            chargingSessionManager.startChargingSession("max.huber@mail.at", "VIE-1", LocalDateTime.of(2026, 12, 9, 15, 0));
+        } catch (IllegalArgumentException error) {
+            System.out.println("  -> rejected: " + error.getMessage());
+        }
+
+        System.out.println();
+        System.out.println("Anna tries to start a Charging Session at a Charge Point that is out of order:");
+        try {
+            chargingSessionManager.startChargingSession("anna.berger@mail.at", "VIE-3", LocalDateTime.of(2026, 12, 9, 15, 0));
+        } catch (IllegalArgumentException error) {
+            System.out.println("  -> rejected: " + error.getMessage());
+        }
     }
 }

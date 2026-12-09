@@ -16,7 +16,6 @@ public final class ChargingSessionManager {
     private int numberOfStartedChargingSessions = 0;
 
     private ChargingSessionManager() {}
-
     public static ChargingSessionManager getInstance() {
         return INSTANCE;
     }
@@ -28,15 +27,23 @@ public final class ChargingSessionManager {
      * @throws IllegalArgumentException if the Customer is not registered or the Charge Point does not exist
      */
     public ChargingSession startChargingSession(String customerEmail, String chargePointId, LocalDateTime startTime) {
-        CustomerAccountManager.getInstance().readRegisteredCustomerAccount(customerEmail);
+        CustomerAccount customerAccount = CustomerAccountManager.getInstance().readRegisteredCustomerAccount(customerEmail);
+        if(!customerAccount.hasPositiveBalance()){
+            throw new IllegalArgumentException("The Balance of the Customer Account '"+ customerEmail +"' must be positive to start a Charging Session");
+        }
+
         ChargingStationManager chargingStationManager = ChargingStationManager.getInstance();
         ChargingStation chargingStation = chargingStationManager.readChargingStationOfChargePoint(chargePointId);
         ChargePoint chargePoint = chargingStationManager.readChargePoint(chargePointId).orElseThrow();
+        if(!chargePoint.isAvailable()){
+            throw new IllegalArgumentException("The Charge Point '"+ chargePointId +"' is not available");
+        }
 
         numberOfStartedChargingSessions++;
         ChargingSession chargingSession = new ChargingSession("SESSION-" + numberOfStartedChargingSessions,
                 customerEmail, chargingStation, chargePoint, startTime);
         chargingSessions.add(chargingSession);
+        chargePoint.setOperatingStatus(OperatingStatus.OCCUPIED);
         return chargingSession;
     }
 
@@ -46,8 +53,17 @@ public final class ChargingSessionManager {
      * @throws IllegalArgumentException if the Charging Session does not exist
      */
     public ChargingSession endChargingSession(String chargingSessionId, LocalDateTime endTime, BigDecimal chargedEnergy) {
-        return readChargingSession(chargingSessionId).end(endTime, chargedEnergy);
+        ChargingSession chargingSession = readChargingSession(chargingSessionId);
+        if (chargingSession.isEnded()) {
+            throw new IllegalArgumentException("The Charging Session '"+ chargingSessionId + "' has already ended");
+        }
+        chargingSession.end(endTime, chargedEnergy);
+        chargingSession.getChargePoint().setOperatingStatus(OperatingStatus.AVAILABLE);
+        CustomerAccountManager.getInstance().readRegisteredCustomerAccount(chargingSession.getCustomerEmail())
+                .deductChargingSessionCosts(chargingSession.calculateChargingSessionCosts());
+        return chargingSession;
     }
+
 
     /**
      * Reads a Charging Session of the given Customer.
@@ -94,6 +110,7 @@ public final class ChargingSessionManager {
         numberOfStartedChargingSessions = 0;
         return this;
     }
+
 
     @Override
     public String toString() {
