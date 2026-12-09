@@ -1,6 +1,7 @@
 package org.example;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -190,5 +191,37 @@ public class ElectricChargingStationNetwork {
             System.out.println(" rejected: " + error.getMessage());
         }
 
+        // US30 - read Charging Session Costs
+        ChargingSessionManager chargingSessionManager = ChargingSessionManager.getInstance();
+        System.out.println();
+        System.out.println("=== US30: Customer reads the Charging Session Costs ===");
+        ChargingSession chargingSession = chargingSessionManager.startChargingSession(
+                "anna.berger@mail.at", "VIE-1", LocalDateTime.of(2026, 12, 9, 10, 0));
+        System.out.println("Owner changes the Prices of Vienna Central while Anna is charging ...");
+        chargingStationManager.setPrices("Vienna Central",
+                new BigDecimal("0.60"), new BigDecimal("0.80"), new BigDecimal("0.08"), new BigDecimal("0.15"));
+        chargingSessionManager.endChargingSession(chargingSession.getChargingSessionId(),
+                LocalDateTime.of(2026, 12, 9, 11, 0), new BigDecimal("20"));
+
+        ChargingSession annasChargingSession = chargingSessionManager.readChargingSession(
+                "anna.berger@mail.at", chargingSession.getChargingSessionId());
+        System.out.println("  Charging Mode:  " + annasChargingSession.getChargingMode());
+        System.out.println("  Charged Energy: " + annasChargingSession.getChargedEnergy() + " kWh");
+        System.out.println("  Charging Time:  " + annasChargingSession.getChargingTime() + " minutes");
+        System.out.println("  Energy Costs:   " + annasChargingSession.getChargedEnergy() + " kWh x "
+                + annasChargingSession.getEnergyPrice() + " EUR/kWh = " + annasChargingSession.calculateEnergyCosts() + " EUR");
+        System.out.println("  Parking Costs:  " + annasChargingSession.getChargingTime() + " min x "
+                + annasChargingSession.getParkingPrice() + " EUR/min = " + annasChargingSession.calculateParkingCosts() + " EUR");
+        System.out.println("  Charging Session Costs (Prices valid at the start): "
+                + chargingSessionManager.readChargingSessionCosts("anna.berger@mail.at", chargingSession.getChargingSessionId())
+                + " EUR");
+
+        System.out.println();
+        System.out.println("Max tries to read the Charging Session Costs of Anna's Charging Session:");
+        try {
+            chargingSessionManager.readChargingSessionCosts("max.huber@mail.at", chargingSession.getChargingSessionId());
+        } catch (IllegalArgumentException error) {
+            System.out.println("  -> rejected: " + error.getMessage());
+        }
     }
 }

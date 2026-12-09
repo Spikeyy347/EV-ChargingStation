@@ -88,6 +88,19 @@ public final class ChargingStationManager {
                 .findFirst();
     }
     /**
+     * Reads the Charging Station that the Charge Point with the given ID belongs to.
+     *
+     * @throws IllegalArgumentException if the Charge Point does not exist
+     */
+    public ChargingStation readChargingStationOfChargePoint(String chargePointId) {
+        return chargingStations.stream()
+                .filter(chargingStation -> chargingStation.getChargePoints().stream()
+                        .anyMatch(chargePoint -> chargePoint.getChargePointId().equalsIgnoreCase(chargePointId)))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("The Charge Point '" + chargePointId + "' does not exist"));
+    }
+
+    /**
      * US13: sets the Operating Status of a Charge Point (available, occupied or out of order).
      */
 

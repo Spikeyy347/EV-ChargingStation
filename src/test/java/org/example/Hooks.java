@@ -7,5 +7,6 @@ public class Hooks {
     public void resetChargingNetwork() {
         ChargingStationManager.getInstance().reset();
         CustomerAccountManager.getInstance().reset();
+        ChargingSessionManager.getInstance().reset();
     }
 }
