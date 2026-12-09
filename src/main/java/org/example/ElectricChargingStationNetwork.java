@@ -189,8 +189,8 @@ public class ElectricChargingStationNetwork {
         //US24 -  top up Balance ( prepaid)
         System.out.println();
         System.out.println("=== US24: Customer tops up the Balance ===");
-        customerAccountManager.topUp("anna.berger@mail.at", new BigDecimal("20.00"));
-        customerAccountManager.topUp("anna.berger@mail.at", new BigDecimal("12.50"));
+        customerAccountManager.topUp("anna.berger@mail.at", new BigDecimal("20.00"), LocalDateTime.of(2026, 12, 8, 9, 0));
+        customerAccountManager.topUp("anna.berger@mail.at", new BigDecimal("12.50"), LocalDateTime.of(2026, 12, 8, 18, 0));
         CustomerAccount anna = customerAccountManager.readRegisteredCustomerAccount("anna.berger@mail.at");
         System.out.println("balance of Anna Berger: " + anna.getBalance() + " EUR");
 
@@ -292,6 +292,32 @@ public class ElectricChargingStationNetwork {
         try{
             customerAccountManager.readBalance("lisa.gruber@mail.at");
         } catch( IllegalArgumentException error) {
+            System.out.println("  -> rejected: " + error.getMessage());
+        }
+
+        // US32 - read Transaction History (Customer)
+        System.out.println();
+        System.out.println("=== US32: Customer reads the own Transaction History ===");
+        customerAccountManager.topUp("anna.berger@mail.at", new BigDecimal("15.00"), LocalDateTime.of(2026, 12, 9, 16, 0));
+        for (Transaction transaction : customerAccountManager.readTransactionHistory("anna.berger@mail.at")) {
+            System.out.println("  " + transaction);
+        }
+        System.out.println("  Balance: " + customerAccountManager.readBalance("anna.berger@mail.at") + " EUR");
+
+        // US17 - read Transaction History of a Customer (Owner)
+        System.out.println();
+        System.out.println("=== US17: Owner reads the Transaction History of a Customer ===");
+        customerAccountManager.topUp("max.huber@mail.at", new BigDecimal("40.00"), LocalDateTime.of(2026, 12, 7, 8, 30));
+        System.out.println("Transaction History of max.huber@mail.at:");
+        for (Transaction transaction : customerAccountManager.readTransactionHistory("max.huber@mail.at")) {
+            System.out.println("  " + transaction);
+        }
+
+        System.out.println();
+        System.out.println("Owner tries to read the Transaction History of an unknown Customer:");
+        try {
+            customerAccountManager.readTransactionHistory("lisa.gruber@mail.at");
+        } catch (IllegalArgumentException error) {
             System.out.println("  -> rejected: " + error.getMessage());
         }
     }

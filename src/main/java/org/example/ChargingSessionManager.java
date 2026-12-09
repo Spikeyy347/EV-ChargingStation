@@ -60,7 +60,7 @@ public final class ChargingSessionManager {
         chargingSession.end(endTime, chargedEnergy);
         chargingSession.getChargePoint().setOperatingStatus(OperatingStatus.AVAILABLE);
         CustomerAccountManager.getInstance().readRegisteredCustomerAccount(chargingSession.getCustomerEmail())
-                .deductChargingSessionCosts(chargingSession.calculateChargingSessionCosts());
+                .payChargingSession(chargingSession);
         return chargingSession;
     }
 
