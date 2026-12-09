@@ -94,6 +94,20 @@ public class ChargingStation {
 
 
 
+    /**
+     * US30: the Energy Price (EUR per kWh) for the given Charging Mode.
+     */
+    public BigDecimal getEnergyPrice(ChargingMode chargingMode) {
+        return chargingMode == ChargingMode.AC ? energyPriceAC : energyPriceDC;
+    }
+
+    /**
+     * US30: the Parking Price (EUR per minute) for the given Charging Mode.
+     */
+    public BigDecimal getParkingPrice(ChargingMode chargingMode) {
+        return chargingMode == ChargingMode.AC ? parkingPriceAC : parkingPriceDC;
+    }
+
     public List<ChargePoint> getChargePoints() {
         return List.copyOf(chargePoints);
     }
