@@ -91,6 +91,20 @@ public class CustomerAccount {
         }
         balance = balance.add(amount);
     }
+    /**
+     * US29: a Charging Session can only be started with a positive Balance (prepaid).
+     */
+    public boolean hasPositiveBalance() {
+        return balance.compareTo(BigDecimal.ZERO) > 0;
+    }
+
+    /**
+     * US29: deducts the Charging Session Costs from the Balance after the Charging Session has ended.
+     */
+    public void deductChargingSessionCosts(BigDecimal chargingSessionCosts) {
+        balance = balance.subtract(chargingSessionCosts);
+    }
+
 
     @Override
     public String toString() {

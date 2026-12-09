@@ -43,6 +43,12 @@ public class ChargingSession {
      * Ends the Charging Session with the Charged Energy in kWh.
      */
     public ChargingSession end(LocalDateTime endTime, BigDecimal chargedEnergy) {
+        if(endTime == null || endTime.isBefore(startTime)){
+            throw new IllegalArgumentException("The end of ChargingSession end time cannot be before its starting time");
+        }
+        if(chargedEnergy == null || chargedEnergy.compareTo(BigDecimal.ZERO) < 0){
+            throw new IllegalArgumentException("The chargedEnergy cannot be negative");
+        }
         this.endTime = endTime;
         this.chargedEnergy = chargedEnergy;
         return this;
@@ -118,6 +124,7 @@ public class ChargingSession {
     public BigDecimal calculateChargingSessionCosts() {
         return calculateEnergyCosts().add(calculateParkingCosts());
     }
+
 
     @Override
     public String toString() {
