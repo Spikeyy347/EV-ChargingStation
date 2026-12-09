@@ -102,3 +102,47 @@ Feature: E03 - Manage Customer Accounts
       Given the Charging Network has no Customer Accounts
       When the person "max.huber@mail.at" reads the Customer Account
       Then the Customer Account cannot be read because "No Customer Account with the email address 'max.huber@mail.at' exists"
+
+  Rule: US15 - read Customer Accounts
+     As Owner, I want to read all Customer Accounts,
+     so that I have an overview of all registered Customers.
+
+    Scenario: Owner reads all Customer Accounts
+      Given the following persons have registered:
+        | name        | email               | password  |
+        | Anna Berger | anna.berger@mail.at | Secret123 |
+        | Max Huber   | max.huber@mail.at   | Passw0rd! |
+      When the Owner reads all Customer Accounts
+      Then the Owner sees the following Customer Accounts:
+        | name        | email               | balance |
+        | Anna Berger | anna.berger@mail.at | 0.00    |
+        | Max Huber   | max.huber@mail.at   | 0.00    |
+
+    Scenario: Owner sees the current Balance of every Customer Account
+      Given the following persons have registered:
+        | name        | email               | password  |
+        | Anna Berger | anna.berger@mail.at | Secret123 |
+        | Max Huber   | max.huber@mail.at   | Passw0rd! |
+      And the Customer "anna.berger@mail.at" has topped up 50.00 EUR
+      When the Owner reads all Customer Accounts
+      Then the Owner sees the following Customer Accounts:
+        | name        | email               | balance |
+        | Anna Berger | anna.berger@mail.at | 50.00   |
+        | Max Huber   | max.huber@mail.at   | 0.00    |
+
+    Scenario: Owner reads the Customer Accounts when no Customer is registered
+      Given the Charging Network has no Customer Accounts
+      When the Owner reads all Customer Accounts
+      Then the Owner sees 0 Customer Accounts
+
+    Scenario: A newly registered Customer appears in the overview
+      Given the person "Anna Berger" has registered with email "anna.berger@mail.at" and Password "Secret123"
+      And the person "Max Huber" has registered with email "max.huber@mail.at" and Password "Passw0rd!"
+      When the Owner reads all Customer Accounts
+      Then the Owner sees 2 Customer Accounts
+      And the overview of Customer Accounts contains "max.huber@mail.at"
+
+    Scenario: The overview of Customer Accounts does not show Passwords
+      Given the person "Anna Berger" has registered with email "anna.berger@mail.at" and Password "Secret123"
+      When the Owner reads all Customer Accounts
+      Then the overview of Customer Accounts does not show the Password "Secret123"
