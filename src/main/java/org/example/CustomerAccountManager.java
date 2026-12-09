@@ -1,6 +1,7 @@
 package org.example;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -55,6 +56,24 @@ public final class CustomerAccountManager {
     public void topUp(String email, BigDecimal amount){
         CustomerAccount customerAccount = readRegisteredCustomerAccount(email);
         customerAccount.topUp(amount);
+    }
+
+    /**
+     * US24, US32: the customer tops up the balance at the given date (recorded in the Transaction History)
+     */
+    public void topUp(String email, BigDecimal amount, LocalDateTime date) {
+        readRegisteredCustomerAccount(email).topUp(amount, date);
+    }
+
+    /**
+     * US17: the Owner reads the Transaction History of a Customer.
+     * US32: the Customer reads the own Transaction History.
+     * Both use this method, because there is no login (see CODING_GUIDELINES.md).
+     *
+     * @throws IllegalArgumentException if no Customer Account with this email address exists
+     */
+    public List<Transaction> readTransactionHistory(String email) {
+        return readRegisteredCustomerAccount(email).getTransactionHistory();
     }
 
     /**
